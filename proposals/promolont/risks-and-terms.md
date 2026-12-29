@@ -6,9 +6,9 @@ The signed agreement is “Contract Agreement: Strategic Container & Office Unit
 
 ## Risks in the signed contract
 
-**The price is fixed for one to two years.** Container wholesale, trucking, paint, and ocean freight move. A price locked from June 2025 is already behind the December 2026 book. On today’s estimated cost, the contract total is about $1.02 million under cost before any overrun.
+**The price is fixed for one to two years.** Container prices, trucking, and ocean freight move. On the Triton one-trip prices promised to Christopher, today's estimated cost is $2,339,425.00, and the signed total of $2,826,478.68 is profitable by $487,053.68 if those prices and the flagged estimates hold. A one-to-two-year lock can still erase that margin if Triton pricing or haul costs move before the units are bought.
 
-**The provider absorbs overruns beyond the 10% contingency.** The contingency is $217,625.99. The gap between the contract total and today’s estimated cost is larger than that contingency. If the old price were honored, CBSS would carry the loss.
+**The provider absorbs overruns beyond the 10% contingency.** The contingency is $217,625.99. On the Triton figures, the signed total still clears today's estimated cost, but an overrun clause with no ceiling can give that margin back. The contingency should not be the only protection.
 
 **Payment was 100% upfront at signing, and nothing arrived.** The contract treated the job as funded on 18 June 2025. It was not. An unpaid fixed-price contract should not be treated as a live order.
 

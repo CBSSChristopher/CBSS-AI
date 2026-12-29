@@ -1,10 +1,12 @@
 import { PDFDocument, StandardFonts, rgb } from "../../cbss-proposal/node_modules/pdf-lib/cjs/index.js";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 
 const navy = rgb(0.08, 0.12, 0.18);
 const accent = rgb(0.12, 0.31, 0.47);
 const ink = rgb(0.12, 0.12, 0.12);
+const muted = rgb(0.35, 0.38, 0.42);
 const green = rgb(0.05, 0.42, 0.22);
+const paper = rgb(0.96, 0.97, 0.98);
 
 function wrap(text, font, size, width) {
   const words = String(text).split(/\s+/);
@@ -21,153 +23,169 @@ function wrap(text, font, size, width) {
   return lines;
 }
 
-async function makeDoc(title, blocks, footer) {
+async function clientPdf() {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const pageSize = [612, 792];
-  let page = pdf.addPage(pageSize);
-  const margin = 48;
+  const margin = 52;
   const width = 612 - margin * 2;
-  let y = 0;
 
-  const paintHeader = () => {
-    page.drawRectangle({ x: 0, y: 704, width: 612, height: 88, color: navy });
-    page.drawText("CB SHIPPING SOLUTIONS", { x: margin, y: 752, size: 16, font: bold, color: rgb(1, 1, 1) });
-    page.drawText("CBGC LLC DBA CBShippingSolutions", { x: margin, y: 734, size: 9, font, color: rgb(0.8, 0.85, 0.9) });
-    page.drawText(title, { x: margin, y: 716, size: 9, font, color: rgb(0.92, 0.94, 0.96) });
+  const footer = (page, n, total) => {
+    page.drawRectangle({ x: 0, y: 0, width: 612, height: 34, color: navy });
+    page.drawText("CBGC LLC DBA CBShippingSolutions", { x: margin, y: 14, size: 8, font, color: rgb(0.85, 0.88, 0.92) });
+    const label = n + "  /  " + total;
+    page.drawText(label, { x: 612 - margin - font.widthOfTextAtSize(label, 8), y: 14, size: 8, font, color: rgb(0.85, 0.88, 0.92) });
   };
-  const paintFooter = () => {
-    page.drawRectangle({ x: 0, y: 0, width: 612, height: 36, color: navy });
-    page.drawText(footer, { x: margin, y: 16, size: 8, font, color: rgb(0.85, 0.88, 0.92) });
+  const header = (page, section) => {
+    page.drawRectangle({ x: 0, y: 742, width: 612, height: 50, color: navy });
+    page.drawText("CB SHIPPING SOLUTIONS", { x: margin, y: 762, size: 11, font: bold, color: rgb(1, 1, 1) });
+    page.drawText(section, { x: margin, y: 748, size: 8, font, color: rgb(0.78, 0.84, 0.9) });
   };
-  const newPage = () => {
-    paintFooter();
-    page = pdf.addPage(pageSize);
-    paintHeader();
-    y = 688;
-  };
-  const need = (h) => {
-    if (y - h < 52) newPage();
-  };
-  paintHeader();
-  y = 688;
 
-  for (const block of blocks) {
-    if (block.type === "h") {
-      need(28);
-      y -= 8;
-      page.drawText(block.text, { x: margin, y, size: 12, font: bold, color: accent });
-      y -= 18;
-    } else if (block.type === "p") {
-      const lines = wrap(block.text, font, 10, width);
-      for (const line of lines) {
-        need(14);
-        page.drawText(line, { x: margin, y, size: 10, font, color: ink });
-        y -= 13;
-      }
-      y -= 6;
-    } else if (block.type === "b") {
-      need(16);
-      page.drawText(block.text, { x: margin, y, size: 11, font: bold, color: block.green ? green : ink });
-      y -= 16;
-    } else if (block.type === "row") {
-      need(14);
-      page.drawText(block.left, { x: margin, y, size: 9, font, color: ink });
-      const right = block.right;
-      page.drawText(right, { x: 612 - margin - font.widthOfTextAtSize(right, 9), y, size: 9, font: bold, color: ink });
-      y -= 13;
-    } else if (block.type === "gap") {
-      y -= block.n || 8;
+  // Cover
+  const cover = pdf.addPage([612, 792]);
+  cover.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: navy });
+  cover.drawRectangle({ x: 0, y: 0, width: 10, height: 792, color: rgb(0.75, 0.62, 0.28) });
+  cover.drawText("CB SHIPPING SOLUTIONS", { x: 56, y: 640, size: 14, font: bold, color: rgb(0.85, 0.78, 0.55) });
+  cover.drawText("CBGC LLC DBA CBShippingSolutions", { x: 56, y: 620, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("CONTAINER PROPOSAL", { x: 56, y: 540, size: 26, font: bold, color: rgb(1, 1, 1) });
+  cover.drawText("Promolont International Inc.", { x: 56, y: 500, size: 14, font, color: rgb(0.92, 0.94, 0.96) });
+  cover.drawText("Prepared for John Stawicki, President/Owner", { x: 56, y: 480, size: 11, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("29 December 2026", { x: 56, y: 450, size: 11, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("One-trip containers and office units", { x: 56, y: 400, size: 12, font, color: rgb(1, 1, 1) });
+  cover.drawText("Delivered to PortMiami", { x: 56, y: 382, size: 12, font, color: rgb(1, 1, 1) });
+  cover.drawText("$2,687,660.00", { x: 56, y: 330, size: 22, font: bold, color: rgb(0.85, 0.78, 0.55) });
+  cover.drawText("Weekday delivery to PortMiami included", { x: 56, y: 308, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("Christopher Banks, President/Owner", { x: 56, y: 80, size: 11, font, color: rgb(1, 1, 1) });
+  cover.drawText("christopher@cbshippingsolutions.app", { x: 56, y: 64, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
+
+  const pages = [];
+  const add = (section) => {
+    const page = pdf.addPage([612, 792]);
+    header(page, section);
+    pages.push(page);
+    return { page, y: 716 };
+  };
+  const write = (state, text, size = 10, useBold = false, color = ink) => {
+    const f = useBold ? bold : font;
+    for (const line of wrap(text, f, size, width)) {
+      state.page.drawText(line, { x: margin, y: state.y, size, font: f, color });
+      state.y -= size + 4;
     }
+    state.y -= 6;
+  };
+
+  let s = add("SCOPE");
+  write(s, "John,", 11, true);
+  write(s, "This proposal covers the one-trip containers and the office units for your Bahamas project. Each container is painted and decaled, fitted with GPS, inspected, and delivered on a weekday to PortMiami for your overseas carrier.");
+  write(s, "Ocean freight to the Bahamas, Bahamas duty, and placement on the island are not included.");
+  s.y -= 8;
+  write(s, "What you are ordering", 12, true, accent);
+  write(s, "400 one-trip 40 ft high cube containers. Painted, decaled, and fitted with GPS.");
+  write(s, "10 one-trip 20 ft containers. Painted, decaled, and fitted with GPS.");
+  write(s, "3 office units built on one-trip 40 ft high cube containers. Painted and decaled, with GPS, spray foam, HVAC, electrical and LED lighting, secure doors, barred windows, inside and outside cameras, and wireless lighting and AC controls.");
+  write(s, "Every unit is one-trip. Each container is inspected before delivery.");
+
+  s = add("PRICING");
+  write(s, "Pricing", 12, true, accent);
+  const rows = [
+    ["Item", "Qty", "Each", "Total"],
+    ["40 ft high cube one-trip", "400", "$6,275.00", "$2,510,000.00"],
+    ["20 ft one-trip", "10", "$5,625.00", "$56,250.00"],
+    ["Office unit, 40 ft high cube", "3", "$40,470.00", "$121,410.00"],
+  ];
+  const cols = [margin, 300, 360, 470];
+  for (let i = 0; i < rows.length; i++) {
+    if (i === 0) s.page.drawRectangle({ x: margin - 6, y: s.y - 4, width: width + 12, height: 18, color: paper });
+    const f = i === 0 ? bold : font;
+    rows[i].forEach((cell, c) => {
+      s.page.drawText(cell, { x: cols[c], y: s.y, size: 9, font: f, color: ink });
+    });
+    s.y -= 18;
   }
-  paintFooter();
+  s.y -= 8;
+  s.page.drawText("Total", { x: margin, y: s.y, size: 12, font: bold, color: green });
+  const total = "$2,687,660.00";
+  s.page.drawText(total, { x: 612 - margin - bold.widthOfTextAtSize(total, 12), y: s.y, size: 12, font: bold, color: green });
+  s.y -= 22;
+  write(s, "Weekday delivery to PortMiami is included in these prices. Paint, decals, GPS, and inspection are included.");
+  write(s, "This price is good for 30 days from 29 December 2026.");
+
+  s = add("TERMS");
+  write(s, "Payment", 12, true, accent);
+  write(s, "Payment in full is due before the containers are released. We accept wire, ACH, e-check, money order, cashier's check, and cash. Back office will send the payment details.");
+  write(s, "Delivery", 12, true, accent);
+  write(s, "Weekday delivery to PortMiami is included. The site handoff is PortMiami, for your overseas carrier. Ocean freight, Bahamas duty, and delivery on the island are not included.");
+  write(s, "Price term", 12, true, accent);
+  write(s, "This price is good for 30 days from the date of this proposal.");
+
+  s = add("WARRANTY");
+  write(s, "Warranty", 12, true, accent);
+  write(s, "Every container in this proposal is one-trip. Each one carries a 10-year structural and 10-year no-leak warranty, plus the manufacturer warranty.");
+  write(s, "Every container is inspected before delivery. If a repair is ever needed under the warranty, we send a welder for a proper repair, within reason, rather than a fiberglass patch.");
+
+  s = add("SIGNATURE");
+  write(s, "Acceptance", 12, true, accent);
+  write(s, "Reply to confirm the receiving port and the island, and we will lock the order.");
+  s.y -= 10;
+  write(s, "Christopher Banks", 12, true);
+  write(s, "President/Owner");
+  write(s, "CBGC LLC DBA CBShippingSolutions");
+  write(s, "christopher@cbshippingsolutions.app");
+  write(s, "(870) 323-2593");
+  s.y -= 24;
+  write(s, "Signature: ________________________________");
+  write(s, "Christopher Banks, President/Owner");
+  write(s, "Date: ____________________");
+  s.y -= 16;
+  write(s, "Accepted for Promolont International Inc.", 11, true);
+  s.y -= 16;
+  write(s, "Signature: ________________________________");
+  write(s, "John Stawicki, President/Owner");
+  write(s, "Date: ____________________");
+
+  const totalPages = pdf.getPageCount();
+  pages.forEach((page, i) => footer(page, i + 2, totalPages));
   return pdf.save();
 }
 
-const client = await makeDoc("Container proposal  |  29 December 2026", [
-  { type: "h", text: "PREPARED FOR" },
-  { type: "b", text: "Promolont International Inc." },
-  { type: "p", text: "John Stawicki, President/Owner" },
-  { type: "h", text: "FROM CHRISTOPHER BANKS" },
-  { type: "p", text: "John, thank you for the chance to put this job on a current footing. This proposal covers the cargo-worthy containers and the office units for your Bahamas project. The price below is the current price. It replaces the unpaid June 2025 figures." },
-  { type: "p", text: "Each cargo-worthy container is inspected before delivery. Weekday delivery to Miami, for your overseas carrier, is included. Ocean freight to the Bahamas, Bahamas duty, and placement on the island are yours to arrange." },
-  { type: "h", text: "THE ORDER" },
-  { type: "b", text: "400 x 40 ft high cube cargo-worthy" },
-  { type: "p", text: "Inspection, brand paint, logo, GPS, and CSC re-certification. Warranty: 5-year structural and 5-year no-leak." },
-  { type: "row", left: "$10,658.125 each", right: "$4,263,250.00" },
-  { type: "gap", n: 6 },
-  { type: "b", text: "10 x 20 ft cargo-worthy" },
-  { type: "p", text: "Inspection, brand paint, logo, GPS, and CSC re-certification. Warranty: 5-year structural and 5-year no-leak." },
-  { type: "row", left: "$6,700.00 each", right: "$67,000.00" },
-  { type: "gap", n: 6 },
-  { type: "b", text: "3 office units, one-trip 40 ft high cube" },
-  { type: "p", text: "Brand paint, logo, GPS, spray foam, HVAC, electrical and LED lighting, secure doors, barred windows, inside and outside cameras, and wireless lighting and AC controls. Warranty: 10-year structural and 10-year no-leak, plus the manufacturer warranty." },
-  { type: "row", left: "$44,150.00 each", right: "$132,450.00" },
-  { type: "gap", n: 8 },
-  { type: "b", text: "TOTAL", green: true },
-  { type: "row", left: "Weekday delivery to Miami included", right: "$4,462,700.00" },
-  { type: "h", text: "PAYMENT" },
-  { type: "p", text: "Payment in full is due before the containers are released. We accept wire, ACH, e-check, money order, cashier's check, and cash. Back office will send the payment details." },
-  { type: "h", text: "PRICE TERM" },
-  { type: "p", text: "This price is good for 30 days from the date of this proposal." },
-  { type: "h", text: "NEXT STEP" },
-  { type: "p", text: "Reply to confirm the office size, the receiving port, and the island, and we will lock the order." },
-  { type: "gap", n: 16 },
-  { type: "b", text: "Christopher Banks" },
-  { type: "p", text: "President/Owner" },
-  { type: "p", text: "CBGC LLC DBA CBShippingSolutions" },
-  { type: "p", text: "christopher@cbshippingsolutions.app" },
-  { type: "p", text: "(870) 323-2593" },
-  { type: "gap", n: 18 },
-  { type: "p", text: "Signature: ________________________________" },
-  { type: "p", text: "Christopher Banks, President/Owner" },
-  { type: "p", text: "Date: ____________________" },
-], "CBGC LLC DBA CBShippingSolutions  |  Transparent pricing  |  Reliable delivery");
+async function textPdf(title, paragraphs) {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  let page = pdf.addPage([612, 792]);
+  let y = 740;
+  const margin = 48;
+  const width = 516;
+  const newPage = () => {
+    page = pdf.addPage([612, 792]);
+    y = 740;
+  };
+  page.drawText(title, { x: margin, y, size: 13, font: bold, color: accent });
+  y -= 24;
+  for (const para of paragraphs) {
+    const lines = wrap(para, font, 9, width);
+    for (const line of lines) {
+      if (y < 48) newPage();
+      page.drawText(line, { x: margin, y, size: 9, font, color: ink });
+      y -= 12;
+    }
+    y -= 8;
+  }
+  return pdf.save();
+}
 
-const comparison = await makeDoc("Internal comparison  |  not for the client", [
-  { type: "h", text: "PROMOLONT PRICE COMPARISON" },
-  { type: "p", text: "Internal. 29 December 2026. Signed contract total $2,826,478.68. Nothing paid. Recommended total $4,462,700.00. Today's estimated cost $3,843,070.00." },
-  { type: "p", text: "Contract margin against today's cost: -$1,016,591.32. Recommended margin: $619,630.00." },
-  { type: "h", text: "LINES" },
-  { type: "p", text: "400 x 40 ft HC cargo-worthy with the listed work. Contract $2,041,228.00. Today's cost $3,678,495.00. Recommended $4,263,250.00. Contract margin -$1,637,267.00. Recommended margin $584,755.00." },
-  { type: "p", text: "10 x 20 ft cargo-worthy with the same work. Contract $30,000.00. Today's cost $54,250.00. Recommended $67,000.00. Contract margin -$24,250.00. Recommended margin $12,750.00." },
-  { type: "p", text: "3 office units. Contract $105,031.93. Today's cost $110,325.00. Recommended $132,450.00. Contract margin -$5,293.07. Recommended margin $22,125.00." },
-  { type: "p", text: "Contract contingency $217,625.99 and contract delivery $432,592.76 are not separate lines in the new price. Haul to Miami is inside the unit cost. Ocean freight is not included." },
-  { type: "h", text: "WHAT IS ESTIMATED" },
-  { type: "p", text: "Posted wholesale is from the Container Exchange book pulled 29 December 2026. Paint, logo, GPS, CSC survey, repair allowance, office build, and the haul from Savannah and Charleston to Miami are estimates. Sources are in proposals/promolont/comparison.md." },
-  { type: "p", text: "Ocean estimate, not in the total: about $1,596,535 Miami to Nassau for 403 forty-foot units and 10 twenty-foot units, using Freight-Calculator rates updated 28 December 2026. A carrier quote is required." },
-  { type: "h", text: "SOURCING" },
-  { type: "p", text: "Miami posted only 108 of the 40 ft high cube cargo-worthy units. The 400 are costed as Savannah 204 at $1,325, Charleston 135 at $1,325, and Miami 61 at $1,475. The 20 ft units and the one-trip office boxes are Miami posted prices." },
-], "INTERNAL  |  Christopher Banks review  |  not sent");
+function paragraphsFrom(md) {
+  return md.split(/\n+/).map((line) => line.replace(/^#+\s*/, "").replace(/\|/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+}
 
-const risks = await makeDoc("Internal risks and terms  |  not for the client", [
-  { type: "h", text: "SIGNED CONTRACT RISKS" },
-  { type: "p", text: "The price is fixed for one to two years. On today's estimated cost, the unpaid contract total is about $1.02 million under cost." },
-  { type: "p", text: "CBShippingSolutions absorbs overruns beyond a 10 percent contingency of $217,625.99. That contingency does not cover the gap to today's cost." },
-  { type: "p", text: "Payment was 100 percent at signing. Nothing was received. The order should not be treated as funded." },
-  { type: "p", text: "The 20 percent exclusive-supplier discount has no end date. The note that it cut this project by $362,995.01 does not equal 20 percent of the $2,176,259.93 subtotal, which would be $435,251.99." },
-  { type: "p", text: "Logistics are vague. The contract names a Bahamas jobsite and the client's overseas transport, and it also has a $432,592.76 delivery line. It does not name the island, the port, or who pays Bahamas duty." },
-  { type: "p", text: "The office line does not say 20 ft or 40 ft. Earlier drafts were $3,222,478.68 and $3,189,473.69." },
-  { type: "h", text: "CLEAN-UP TERMS" },
-  { type: "p", text: "Treat the June 2025 contract as unpaid. Replace it with a 30-day price. Drop the long fixed price, the overrun clause, and the 10 percent contingency. Payment in full is due before release, with no milestones. Miami delivery for the client's carrier is included. Ocean freight and Bahamas charges stay with the client unless added in writing. Drop or rewrite the 20 percent discount. Name the office size, island, and port before anything is sent." },
-], "INTERNAL  |  Christopher Banks review  |  not sent");
+const client = await clientPdf();
+const comparison = await textPdf("PROMOLONT COMPARISON  |  internal", paragraphsFrom(readFileSync(new URL("./comparison.md", import.meta.url), "utf8")));
+const risks = await textPdf("PROMOLONT RISKS AND TERMS  |  internal", paragraphsFrom(readFileSync(new URL("./risks-and-terms.md", import.meta.url), "utf8")));
+const amendment = await textPdf("PROMOLONT REPLACEMENT AGREEMENT  |  draft", paragraphsFrom(readFileSync(new URL("./amendment.md", import.meta.url), "utf8")));
 
-const amendment = await makeDoc("Draft replacement agreement  |  not signed", [
-  { type: "h", text: "DRAFT FOR CHRISTOPHER BANKS" },
-  { type: "p", text: "Not sent and not signed. This draft would replace the unpaid agreement signed 18 June 2025 between Promolont International Inc. and CBShippingSolutions." },
-  { type: "p", text: "Parties: Promolont International Inc., John Stawicki, President/Owner, and CBGC LLC DBA CBShippingSolutions, Christopher Banks, President/Owner." },
-  { type: "p", text: "Goods: 400 cargo-worthy 40 ft high cube containers, 10 cargo-worthy 20 ft containers, and 3 office units built from one-trip 40 ft high cube containers, with the work listed in the proposal." },
-  { type: "p", text: "Price: $4,462,700.00. Weekday delivery to Miami for the buyer's overseas carrier is included. Ocean freight, Bahamas duty, and island placement are not included. The price holds for 30 days." },
-  { type: "p", text: "Payment in full is due before release. No payment milestones. Wire, ACH, e-check, money order, cashier's check, and cash." },
-  { type: "p", text: "Cargo-worthy warranty: 5-year structural and 5-year no-leak. One-trip warranty: 10-year structural and 10-year no-leak, plus manufacturer." },
-  { type: "p", text: "No exclusive discount. No overrun absorption. Florida law. AAA arbitration in Miami if both parties keep that clause." },
-  { type: "p", text: "Signature lines: John Stawicki, President/Owner. Christopher Banks, President/Owner." },
-  { type: "p", text: "Open before use: office size, destination island, receiving port, and whether ocean freight is added." },
-], "DRAFT  |  not sent  |  Christopher Banks reviews first");
-
+const dir = new URL(".", import.meta.url);
 mkdirSync("/opt/cursor/artifacts", { recursive: true });
-const out = "/agent/repos/CBSS-AI/proposals/promolont";
 const files = [
   ["promolont-proposal.pdf", client],
   ["promolont-comparison.pdf", comparison],
@@ -175,8 +193,12 @@ const files = [
   ["promolont-amendment.pdf", amendment],
 ];
 for (const [name, bytes] of files) {
-  writeFileSync(out + "/" + name, bytes);
+  writeFileSync(new URL(name, dir), bytes);
   writeFileSync("/opt/cursor/artifacts/" + name, bytes);
-  console.log(name, bytes.length);
 }
-writeFileSync("/opt/cursor/artifacts/promolont-comparison.md", await (await import("node:fs/promises")).readFile(out + "/comparison.md"));
+writeFileSync("/opt/cursor/artifacts/promolont-comparison.md", readFileSync(new URL("./comparison.md", import.meta.url)));
+console.log("wrote pdfs", pdfPageHint(client));
+
+function pdfPageHint(bytes) {
+  return bytes.length;
+}
