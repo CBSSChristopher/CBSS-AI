@@ -2,7 +2,7 @@
 
 Prepared 30 December 2026 for Christopher Banks. Not sent. Review only.
 
-Christopher has not chosen a price. The two prices on the table are the signed contract, **$2,826,478.68**, and the alternative, **$2,687,660.00**.
+Christopher withdrew the alternative price and the replacement proposal. The signed contract stands at **$2,826,478.68**. This margin breakdown stays internal. The client letter and invoice do not show cost or margin.
 
 GPS is the Niko contract, **$80,000 total**. Christopher is working to bring that figure down. GPS is a floating line he can add on as margin.
 
