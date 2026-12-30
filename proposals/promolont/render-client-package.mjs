@@ -166,7 +166,7 @@ async function invoicePdf() {
   pay.drawText("Amount due: $2,826,478.68 USD. Due 100% upfront, per the signed contract.", { x: 46, y: 668, size: 10, font: fonts.sans, color: ink });
   pay.drawRectangle({ x: 36, y: 628, width: 540, height: 18, color: gold });
   pay.drawText("ACH / E-CHECK  |  PREFERRED", { x: 46, y: 633, size: 8, font: fonts.sansBold, color: navy });
-  pay.drawRectangle({ x: 36, y: 478, width: 540, height: 150, color: navy });
+  pay.drawRectangle({ x: 36, y: 492, width: 540, height: 136, color: navy });
   const ach = [
     ["Recipient", BANK.recipient],
     ["Address", BANK.address + ", " + BANK.cityZip],
