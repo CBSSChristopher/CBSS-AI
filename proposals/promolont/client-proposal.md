@@ -1,22 +1,26 @@
-# Container proposal
+# Container proposal — review draft
 
 CBGC LLC DBA CBShippingSolutions
 Prepared for Promolont International Inc.
 John Stawicki, President/Owner
-29 December 2026
+30 December 2026
 
-Total $2,687,660.00
+Christopher has not chosen the price. This draft is for his review. It is not sent.
 
-400 × 40 ft high cube one-trip, $6,275.00 each, $2,510,000.00
-10 × 20 ft one-trip, $5,625.00 each, $56,250.00
-3 office units, $40,470.00 each, $121,410.00
+Two prices are on the table.
 
-Paint, decals, GPS, inspection, and weekday delivery to PortMiami are included.
-Ocean freight, Bahamas duty, and island placement are not included.
-Payment in full is due before release. No payment milestones.
-Price holds for 30 days.
+Signed contract price: $2,826,478.68
+Alternative price: $2,687,660.00
 
-Warranty: 10-year structural and 10-year no-leak on every unit, plus the manufacturer warranty on these one-trip containers.
+Mod/office units stay at the contract figure: 3 units at $35,010.64 each, $105,031.93 total.
+
+Paint, decals, GPS, and inspection are included. Delivery is the contract delivery line of $432,592.76, handled by CBShippingSolutions.
+Ocean freight, Bahamas duty, and island placement are not included unless a separate figure is added.
+
+Payment in full is due before release.
+The chosen price holds for 30 days.
+
+Warranty: 10-year structural and 10-year no-leak on every one-trip unit, plus the manufacturer warranty.
 
 Christopher Banks
 President/Owner

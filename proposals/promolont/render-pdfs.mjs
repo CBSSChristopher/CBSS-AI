@@ -53,9 +53,11 @@ async function clientPdf() {
   cover.drawText("Prepared for John Stawicki, President/Owner", { x: 56, y: 480, size: 11, font, color: rgb(0.8, 0.85, 0.9) });
   cover.drawText("29 December 2026", { x: 56, y: 450, size: 11, font, color: rgb(0.8, 0.85, 0.9) });
   cover.drawText("One-trip containers and office units", { x: 56, y: 400, size: 12, font, color: rgb(1, 1, 1) });
-  cover.drawText("Delivered to PortMiami", { x: 56, y: 382, size: 12, font, color: rgb(1, 1, 1) });
-  cover.drawText("$2,687,660.00", { x: 56, y: 330, size: 22, font: bold, color: rgb(0.85, 0.78, 0.55) });
-  cover.drawText("Weekday delivery to PortMiami included", { x: 56, y: 308, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("Two prices for review", { x: 56, y: 382, size: 12, font, color: rgb(1, 1, 1) });
+  cover.drawText("$2,826,478.68", { x: 56, y: 340, size: 20, font: bold, color: rgb(0.85, 0.78, 0.55) });
+  cover.drawText("Signed contract price", { x: 56, y: 320, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
+  cover.drawText("$2,687,660.00", { x: 56, y: 286, size: 20, font: bold, color: rgb(0.85, 0.78, 0.55) });
+  cover.drawText("Alternative price", { x: 56, y: 266, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
   cover.drawText("Christopher Banks, President/Owner", { x: 56, y: 80, size: 11, font, color: rgb(1, 1, 1) });
   cover.drawText("christopher@cbshippingsolutions.app", { x: 56, y: 64, size: 10, font, color: rgb(0.8, 0.85, 0.9) });
 
@@ -77,8 +79,9 @@ async function clientPdf() {
 
   let s = add("SCOPE");
   write(s, "John,", 11, true);
-  write(s, "This proposal covers the one-trip containers and the office units for your Bahamas project. Each container is painted and decaled, fitted with GPS, inspected, and delivered on a weekday to PortMiami for your overseas carrier.");
-  write(s, "Ocean freight to the Bahamas, Bahamas duty, and placement on the island are not included.");
+  write(s, "This proposal covers the one-trip containers and the office units for your Bahamas project. Each container is painted and decaled, fitted with GPS, and inspected. Delivery is included.");
+  write(s, "Ocean freight to the Bahamas, Bahamas duty, and placement on the island are not included unless a separate figure is added.");
+  write(s, "Two prices are shown for review. The office units stay at $35,010.64 each.");
   s.y -= 8;
   write(s, "What you are ordering", 12, true, accent);
   write(s, "400 one-trip 40 ft high cube containers. Painted, decaled, and fitted with GPS.");
@@ -90,9 +93,9 @@ async function clientPdf() {
   write(s, "Pricing", 12, true, accent);
   const rows = [
     ["Item", "Qty", "Each", "Total"],
-    ["40 ft high cube one-trip", "400", "$6,275.00", "$2,510,000.00"],
-    ["20 ft one-trip", "10", "$5,625.00", "$56,250.00"],
-    ["Office unit, 40 ft high cube", "3", "$40,470.00", "$121,410.00"],
+    ["Office unit", "3", "$35,010.64", "$105,031.93"],
+    ["Signed contract price", "", "", "$2,826,478.68"],
+    ["Alternative price", "", "", "$2,687,660.00"],
   ];
   const cols = [margin, 300, 360, 470];
   for (let i = 0; i < rows.length; i++) {
@@ -104,18 +107,15 @@ async function clientPdf() {
     s.y -= 18;
   }
   s.y -= 8;
-  s.page.drawText("Total", { x: margin, y: s.y, size: 12, font: bold, color: green });
-  const total = "$2,687,660.00";
-  s.page.drawText(total, { x: 612 - margin - bold.widthOfTextAtSize(total, 12), y: s.y, size: 12, font: bold, color: green });
-  s.y -= 22;
-  write(s, "Weekday delivery to PortMiami is included in these prices. Paint, decals, GPS, and inspection are included.");
+  s.y -= 8;
+  write(s, "Delivery is included at $432,592.76. Paint, decals, GPS, and inspection are included.");
   write(s, "This price is good for 30 days from 29 December 2026.");
 
   s = add("TERMS");
   write(s, "Payment", 12, true, accent);
   write(s, "Payment in full is due before the containers are released. We accept wire, ACH, e-check, money order, cashier's check, and cash. Back office will send the payment details.");
   write(s, "Delivery", 12, true, accent);
-  write(s, "Weekday delivery to PortMiami is included. The site handoff is PortMiami, for your overseas carrier. Ocean freight, Bahamas duty, and delivery on the island are not included.");
+  write(s, "Delivery is included at $432,592.76. Ocean freight, Bahamas duty, and delivery on the island are not included unless a separate figure is added.");
   write(s, "Price term", 12, true, accent);
   write(s, "This price is good for 30 days from the date of this proposal.");
 

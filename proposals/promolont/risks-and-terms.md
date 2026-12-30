@@ -6,7 +6,7 @@ The signed agreement is “Contract Agreement: Strategic Container & Office Unit
 
 ## Risks in the signed contract
 
-**The price is fixed for one to two years.** Container prices, trucking, and ocean freight move. On the Triton one-trip prices promised to Christopher, today's estimated cost is $2,339,425.00, and the signed total of $2,826,478.68 is profitable by $487,053.68 if those prices and the flagged estimates hold. A one-to-two-year lock can still erase that margin if Triton pricing or haul costs move before the units are bought.
+**The price is fixed for one to two years.** Container prices, trucking, and ocean freight move. On the Triton prices, the $80,000 GPS contract, and Christopher's own-hauling estimate of $250,000 to $300,000, the signed total of $2,826,478.68 is profitable by $543,446.75 to $593,446.75. The fleet line items are still blank. A one-to-two-year lock can still erase that margin if Triton pricing or haul costs move before the units are bought.
 
 **The provider absorbs overruns beyond the 10% contingency.** The contingency is $217,625.99. On the Triton figures, the signed total still clears today's estimated cost, but an overrun clause with no ceiling can give that margin back. The contingency should not be the only protection.
 
